@@ -8,14 +8,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// NewPostgresPool: Initialize a PGSQL connection pool & verify connectivity
+// NewPostgresPool : Initialize a PGSQL connection pool & verify connectivity
 func NewPostgresPool(ctx context.Context, dbURL string) (*pgxpool.Pool, error) {
 	poolConfig, err := pgxpool.ParseConfig(dbURL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse postgres url: %w", err)
 	}
 
-	//Config connection pool limits for concurrent game traffic
+	// Config connection pool limits for concurrent game traffic
 	poolConfig.MaxConns = 20
 	poolConfig.MinConns = 2
 	poolConfig.MaxConnLifetime = 30 * time.Minute
@@ -34,7 +34,7 @@ func NewPostgresPool(ctx context.Context, dbURL string) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
-// CheckPostgresHealth: Verify that PGSQL is alive & responding, used by the /health HTTP endpoint
+// CheckPostgresHealth : Verify that PGSQL is alive & responding, used by the /health HTTP endpoint
 func CheckPostgresHealth(ctx context.Context, pool *pgxpool.Pool) error {
 	pingCtx, pingCancel := context.WithTimeout(ctx, 5*time.Second)
 	defer pingCancel()

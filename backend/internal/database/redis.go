@@ -8,7 +8,7 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// NewRedisClient: Initialize a Redis client & verify connectivity
+// NewRedisClient : Initialize a Redis client & verify connectivity
 func NewRedisClient(ctx context.Context, addr, password string) (*redis.Client, error) {
 	client := redis.NewClient(&redis.Options{
 		Addr:     addr,
@@ -24,7 +24,7 @@ func NewRedisClient(ctx context.Context, addr, password string) (*redis.Client, 
 	return client, nil
 }
 
-// CheckRedisHealth: Verify that Redis is alive & responding, used by the /health HTTP endpoint
+// CheckRedisHealth : Verify that Redis is alive & responding, used by the /health HTTP endpoint
 func CheckRedisHealth(ctx context.Context, client *redis.Client) error {
 	pingCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()

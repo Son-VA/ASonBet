@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS payment_orders;
+DROP TABLE IF EXISTS ledger_entries;
+DROP TABLE IF EXISTS users;
