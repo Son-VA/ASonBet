@@ -46,8 +46,8 @@ func (r *PaymentRepository) CreateOrder(ctx context.Context, userID, idempotency
 	return &order, nil
 }
 
-// CompleteOrderSuccess :
-func (r *UserRepository) CompleteOrderSuccess(ctx context.Context, orderID, providerTxID string) (*model.PaymentOrder, error) {
+// CompleteOrderSuccess : Atomically mark an order as SUCCESS, credit user balance and record a ledger entry
+func (r *PaymentRepository) CompleteOrderSuccess(ctx context.Context, orderID, providerTxID string) (*model.PaymentOrder, error) {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("begin payment transaction failed: %w", err)
@@ -114,7 +114,7 @@ func (r *UserRepository) CompleteOrderSuccess(ctx context.Context, orderID, prov
 	}
 
 	// 5. Record deposit in ledger_entries
-	desc := "Top-up via ASonPay"
+	desc := "Top-up"
 	ledgerQuery := `
 		INSERT INTO ledger_entries (user_id, amount, balance_after, entry_type, reference_id, description)
 		VALUES ($1, $2, $3, $4, $5, $6)
