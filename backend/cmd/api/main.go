@@ -3,10 +3,15 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
 	"time"
 
 	"github.com/Son-VA/ASonBet/backend/internal/config"
 	"github.com/Son-VA/ASonBet/backend/internal/database"
+	"github.com/Son-VA/ASonBet/backend/internal/handler"
+	"github.com/Son-VA/ASonBet/backend/internal/middleware"
+	"github.com/Son-VA/ASonBet/backend/internal/repository"
+	"github.com/Son-VA/ASonBet/backend/internal/service"
 )
 
 func main() {
@@ -37,15 +42,52 @@ func main() {
 	}()
 	log.Println("Connected to Redis successfully")
 
-	// 3. TODO (Next steps): Initialize Repositories (Data Access Layer)
-	// userRepo := repository.NewUserRepository(pgPool)
+	// 3. Initialize Repositories (Data Access Layer)
+	userRepo := repository.NewUserRepository(pgPool)
+	paymentRepo := repository.NewPaymentRepository(pgPool)
 
-	// 4. TODO (Next steps): Initialize Services (Business Logic Layer)
-	// authService := service.NewAuthService(userRepo, cfg.JWTSecret)
+	// 4. Initialize Services (Business Logic Layer)
+	authService := service.NewAuthService(userRepo, cfg.JWTSecret)
+	wallerService := service.NewWalletService(userRepo, paymentRepo, cfg.PaymentWebhookSecret)
 
-	// 5. TODO (Next steps): Initialize WebSocket Hub & Bot Manager
-	// wsHub := ws.NewHub()
+	// 5. Initialize Handlers & Middlewares (Presentation Layer)
+	authHandler := handler.NewAuthHandler(authService, userRepo)
+	walletHandler := handler.NewWalletHandler(wallerService)
+	requireAuth := middleware.AuthMiddleware(authService)
 
-	// 6. TODO (Next steps): Initialize HTTP Handlers & Router, then start server on cfg.ServerPort
-	log.Printf("ASonBet server initialized in [%s] mode on port %s", cfg.AppEnv, cfg.ServerPort)
+	// 6. Register HTTP routes using Go 1.22+ ServeMux
+	mux := http.NewServeMux()
+
+	// Health check endpoint
+	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	})
+
+	// Public authentication routes
+	mux.HandleFunc("POST /api/auth/register", authHandler.Register)
+	mux.HandleFunc("POST /api/auth/login", authHandler.Login)
+
+	// Protected routes (require valid JWT token)
+	mux.Handle("GET /api/auth/me", requireAuth(http.HandlerFunc(authHandler.Me)))
+	mux.Handle("POST /api/wallet/faucet", requireAuth(http.HandlerFunc(walletHandler.ClaimFaucet)))
+	mux.Handle("POST /api/wallet/topup", requireAuth(http.HandlerFunc(walletHandler.CreateTopUp)))
+
+	// Simulated payment webhook endpoint (secured via HMAC signature)
+	mux.HandleFunc("POST /api/wallet/webhook", walletHandler.HandleWebhook)
+
+	// Wrap router with global CORS middleware
+	httpHandler := middleware.CORSMiddleware(mux)
+
+	server := &http.Server{
+		Addr:         ":" + cfg.ServerPort,
+		Handler:      httpHandler,
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 10 * time.Second,
+	}
+
+	log.Printf("ASonBet API server listening on http://localhost:%s", cfg.ServerPort)
+	if err := server.ListenAndServe(); err != nil {
+		log.Fatalf("Server stopped with error: %v", err)
+	}
 }
