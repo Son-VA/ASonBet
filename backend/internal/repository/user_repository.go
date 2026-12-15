@@ -14,7 +14,7 @@ import (
 // Domain-specific errors returned by the repository layer
 var (
 	ErrUserNotFound        = errors.New("user not found")
-	ErrDuplicatedUser      = errors.New("username or email already exists")
+	ErrDuplicateUser       = errors.New("username or email already exists")
 	ErrInsufficientBalance = errors.New("insufficient balance")
 )
 
@@ -51,7 +51,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, username, email, passwo
 		// Check PGSQL unique constraint violation error code (23505
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return nil, ErrDuplicatedUser
+			return nil, ErrDuplicateUser
 		}
 		return nil, fmt.Errorf("create user failed: %w", err)
 	}

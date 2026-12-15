@@ -13,7 +13,7 @@ type contextKey string
 const userIDContextKey contextKey = "user_id"
 
 // AuthMiddleware : Verify JWT bearer token and attach user ID to request context
-func AuthMiddleware(authService service.AuthService) func(http.Handler) http.Handler {
+func AuthMiddleware(authService *service.AuthService) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			authHeader := r.Header.Get("Authorization")

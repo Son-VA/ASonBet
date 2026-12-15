@@ -35,7 +35,7 @@ type AuthService struct {
 }
 
 // NewAuthService : Create a new AuthService instance
-func NewAuthService(userRepo *repository.UserRepository, jwtSecret []byte) *AuthService {
+func NewAuthService(userRepo *repository.UserRepository, jwtSecret string) *AuthService {
 	return &AuthService{
 		userRepo:  userRepo,
 		jwtSecret: []byte(jwtSecret),
@@ -65,7 +65,7 @@ func (s *AuthService) Register(ctx context.Context, username, email, password st
 }
 
 // Login : Verify username & password -> return the user and a signed JWT token
-func (s *AuthService) Login(ctx context.Context, username, email, password string) (*model.User, string, error) {
+func (s *AuthService) Login(ctx context.Context, username, password string) (*model.User, string, error) {
 	username = strings.TrimSpace(username)
 
 	user, err := s.userRepo.GetUserByUsername(ctx, username)

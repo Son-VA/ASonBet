@@ -20,6 +20,11 @@ type PaymentRepository struct {
 	pool *pgxpool.Pool
 }
 
+// NewPaymentRepository : Create a new PaymentRepository instance.
+func NewPaymentRepository(pool *pgxpool.Pool) *PaymentRepository {
+	return &PaymentRepository{pool: pool}
+}
+
 // CreateOrder : Insert a new pending top-up order into payment_orders
 func (r *PaymentRepository) CreateOrder(ctx context.Context, userID, idempotencyKey string, amount int64) (*model.PaymentOrder, error) {
 	query := `
