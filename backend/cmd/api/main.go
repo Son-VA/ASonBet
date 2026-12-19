@@ -48,11 +48,11 @@ func main() {
 
 	// 4. Initialize Services (Business Logic Layer)
 	authService := service.NewAuthService(userRepo, cfg.JWTSecret)
-	wallerService := service.NewWalletService(userRepo, paymentRepo, cfg.PaymentWebhookSecret)
+	walletService := service.NewWalletService(userRepo, paymentRepo, cfg.PaymentWebhookSecret)
 
 	// 5. Initialize Handlers & Middlewares (Presentation Layer)
 	authHandler := handler.NewAuthHandler(authService, userRepo)
-	walletHandler := handler.NewWalletHandler(wallerService)
+	walletHandler := handler.NewWalletHandler(walletService)
 	requireAuth := middleware.AuthMiddleware(authService)
 
 	// 6. Register HTTP routes using Go 1.22+ ServeMux

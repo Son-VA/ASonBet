@@ -93,13 +93,11 @@ func (s *AuthService) Login(ctx context.Context, username, password string) (*mo
 func (s *AuthService) GenerateToken(user *model.User) (string, error) {
 	now := time.Now()
 	claims := AuthClaims{
-		UserID:   user.ID,
-		Username: user.Username,
-		RegisteredClaims: jwt.RegisteredClaims{
-			Subject:   user.Username,
-			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(24 * time.Hour)),
-		},
+		UserID:    user.ID,
+		Username:  user.Username,
+		Subject:   user.Username,
+		IssuedAt:  jwt.NewNumericDate(now),
+		ExpiresAt: jwt.NewNumericDate(now.Add(24 * time.Hour)),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
