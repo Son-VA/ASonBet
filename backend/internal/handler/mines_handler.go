@@ -34,7 +34,7 @@ type revealTileRequest struct {
 }
 
 // GetModes : Return supported preset Mines board modes and custom grid limits.
-func (h *MinesHandler) GetModes(w http.ResponseWriter, r *http.Request) {
+func (h *MinesHandler) GetModes(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"modes":         mines.PresetModes(),
 		"min_dimension": mines.MinDimension,
