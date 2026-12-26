@@ -53,7 +53,7 @@ func Run(parentCtx context.Context, cfg *config.Config) error {
 	settlementService := core.NewSettlementService(userRepo)
 
 	// 4. Game Engines & Rooms
-	moonHub := ws.NewHub([]string{"localhost:*", "127.0.0.1:*"})
+	moonHub := ws.NewHub(cfg.WSAllowedOrigins)
 	moonEngine := tothemoon.NewDefaultCrashEngine()
 	moonBotStrategy := tothemoon.NewDefaultBotStrategy()
 	moonRoom := tothemoon.NewRoom(moonEngine, moonBotStrategy, settlementService, moonHub)

@@ -3,11 +3,11 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
 
-// Config holds all env config for the a
 type Config struct {
 	AppEnv               string
 	ServerPort           string
@@ -16,22 +16,21 @@ type Config struct {
 	RedisPassword        string
 	JWTSecret            string
 	PaymentWebhookSecret string
+	WSAllowedOrigins     []string
 }
 
-// Load: Read env vars from .env (if present) and system env
 func Load() (*Config, error) {
-	// Attempt to load .env from project root
-	_ = godotenv.Load("../.env")
 	_ = godotenv.Load(".env")
 
 	cfg := &Config{
-		AppEnv:               getenv("APP_ENV", "development"),
-		ServerPort:           getenv("SERVER_PORT", "8080"),
+		AppEnv:               getEnv("APP_ENV", "development"),
+		ServerPort:           getEnv("SERVER_PORT", "8080"),
 		DBUrl:                os.Getenv("DB_URL"),
-		RedisAddr:            getenv("REDIS_ADDR", "localhost:6379"),
-		RedisPassword:        getenv("REDIS_PASSWORD", ""),
+		RedisAddr:            getEnv("REDIS_ADDR", "localhost:6379"),
+		RedisPassword:        getEnv("REDIS_PASSWORD", ""),
 		JWTSecret:            os.Getenv("JWT_SECRET"),
 		PaymentWebhookSecret: os.Getenv("PAYMENT_WEBHOOK_SECRET"),
+		WSAllowedOrigins:     parseOriginPatterns(getEnv("WS_ALLOWED_ORIGINS", "localhost:*,127.0.0.1:*")),
 	}
 
 	if err := cfg.validate(); err != nil {
@@ -41,7 +40,6 @@ func Load() (*Config, error) {
 	return cfg, nil
 }
 
-// validate: Ensure critical config values aint empty
 func (c *Config) validate() error {
 	if c.DBUrl == "" {
 		return fmt.Errorf("DB_URL environment variable is required")
@@ -52,10 +50,24 @@ func (c *Config) validate() error {
 	return nil
 }
 
-// getEnv: Return env vars or a fallback default
-func getenv(key, fallback string) string {
+func getEnv(key, fallback string) string {
 	if value, exists := os.LookupEnv(key); exists {
 		return value
 	}
 	return fallback
+}
+
+func parseOriginPatterns(raw string) []string {
+	parts := strings.Split(raw, ",")
+	origins := make([]string, 0, len(parts))
+	for _, p := range parts {
+		trimmed := strings.TrimSpace(p)
+		if trimmed != "" {
+			origins = append(origins, trimmed)
+		}
+	}
+	if len(origins) == 0 {
+		return []string{"localhost:*", "127.0.0.1:*"}
+	}
+	return origins
 }
